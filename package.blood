@@ -2,7 +2,10 @@ Package {
     name: "ocb"
     version: "0.1.0"
     entry: "ocb.main"
-    ffi: Ffi { symbols: ["setenv", "unsetenv", "execv", "_NSGetExecutablePath", "_NSGetArgv", "kill"] }
+    ffi: Ffi {
+        symbols: ["setenv", "unsetenv", "execv", "_NSGetExecutablePath", "_NSGetArgv", "kill"]
+        linux: Link { c_sources: ["termux_shim.c"], c_flags: ["-std=c11", "-Wall", "-Wextra"] }
+    }
     deps: [
         Dep { name: "tui", source: .Blood, caps: [.Env], allow_ffi: true },
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] },
