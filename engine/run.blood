@@ -367,7 +367,7 @@ priv fn Runner.look_for_signals(mut r: Runner) needs { std.sys.Signals, std.sys.
 /// Whether this program was started to live through a hangup, as `nohup` does. Watching for the
 /// signal hides that here, but a child still inherits it: one that hangs up on itself then lives.
 priv fn hangup_is_ignored() -> bool needs { std.sys.Process } {
-    let cmd = std.sys.command("/bin/sh")
+    let cmd = std.sys.command("sh")
     cmd.args = ["-c", "kill -HUP $$$$; exit 0"]
     let out = std.sys.Process.run_status(cmd) ?? return false
     out.status is .Code { code: 0 }
