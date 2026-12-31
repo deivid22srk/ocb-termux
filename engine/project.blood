@@ -106,17 +106,18 @@ pub fn git_with(dir: str, args: Vec<str>, input: [u8], env: Vec<str>, most: u64 
     let file = ""
     if input.len() > 0 {
         let (pid, seed) = std.sys.Fs.temp_seed("git")
-        file = "/tmp/ocb-git-$pid-$seed"
+        // Termux has no /tmp: there the file sits in the project for the moment, and is removed after.
+        file = if std.sys.Fs.exists("/tmp") ?? false { "/tmp/ocb-git-$pid-$seed" } else { "$dir/.ocb-git-$pid-$seed" }
         let kept: Result<(), std.sys.IoError> = try write_new(file, input)
         if kept is .Err(e) { return (128, std.bytes.Bytes.new(), io_text(e)) }
-        for w in ["/bin/sh", "-c", "f=$$1; shift; exec \"$$@\" < \"$$f\"", "sh", file.clone()] { words.push(w.clone()) }
+        for w in ["sh", "-c", "f=$$1; shift; exec \"$$@\" < \"$$f\"", "sh", file.clone()] { words.push(w.clone()) }
     }
     defer { if !file.is_empty() { remove_quiet(file) } }
     words.push("git")
     words.push("-C")
     words.push(dir.clone())
     words.append_cloned(args)
-    let cmd = std.sys.command("/usr/bin/env")
+    let cmd = std.sys.command("env")
     cmd.args = words
     cmd.timeout_ns = GIT_NS
     let done: Result<std.sys.BytesOutput, std.sys.IoError> = try std.sys.run_bytes(cmd, most)
