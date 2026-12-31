@@ -480,7 +480,7 @@ priv fn App.write_for_editor(mut a: App, text: str) needs { std.sys.Env, std.sys
     if std.mem.replace(mut a.away, .None) is .Program { words, dir: at, then } {
         let all = words.clone()
         // As a shell finds it, but never in the project itself.
-        if !all.is_empty() && !all[0].contains("/") { all[0] = engine.find_program(all[0], at, env) ?? "/usr/bin/${all[0]}" }
+        if !all.is_empty() && !all[0].contains("/") { all[0] = engine.find_program(all[0], at, env) ?? all[0].clone() }
         all.push(file)
         a.away = .Program { words: all, dir: at.clone(), then }
     }
