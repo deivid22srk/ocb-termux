@@ -87,7 +87,7 @@ fn Hub.git_beside(h: Hub, dir: str, args: Vec<str>, more: Vec<(str, str)> = []) 
     words.append_move(whole_path(h.setup.env))
     words.push("git")
     words.append_cloned(args)
-    let done = h.run_beside("/usr/bin/env", words, dir, more) catch { e => return io_text(e) }
+    let done = h.run_beside("env", words, dir, more) catch { e => return io_text(e) }
     let .Some((end, said)) = done else { return "ocb is closing" }
     if end == (std.sys.Exit.Code { code: 0 }) { "" } else if said.trim().is_empty() { "git failed" } else { said.trim().clone() }
 }
