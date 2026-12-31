@@ -250,8 +250,15 @@ pub fn open_in_browser(url: str, env: std.sys.EnvMap) -> bool needs { std.sys.Pr
     let own = env.get(TEST_BROWSER) ?? ""
     // Nor is one opened by a test of a part of it, which has no environment.
     if own.is_empty() && (!(env.get(STAND_IN_URL) ?? "").is_empty() || (env.get("HOME") ?? "").is_empty()) { return false }
-    let done: Option<bool> = (try tell_browser(url, own)).ok()
+    let done: Option<bool> = (try tell_browser(url, opener(env, own))).ok()
     done ?? false
+}
+
+/// The program that opens a page: the person's own, Termux's on Android, else the system's.
+priv fn opener(env: std.sys.EnvMap, own: str) -> str {
+    if !own.is_empty() { return own.clone() }
+    let prefix = env.get("PREFIX") ?? ""
+    if env.get("TERMUX_VERSION").is_some() || prefix.contains("com.termux") { "termux-open-url" } else { "" }
 }
 
 /// Opens a link that the person clicked: any page of the web, or an address for mail.
@@ -259,7 +266,7 @@ pub fn open_link(url: str, env: std.sys.EnvMap) -> bool needs { std.sys.Process 
     if !(url.starts_with("https://") || url.starts_with("http://") || url.starts_with("mailto:")) || !http_plain(url) || url.contains(" ") { return false }
     let own = env.get(TEST_BROWSER) ?? ""
     if own.is_empty() && (!(env.get(STAND_IN_URL) ?? "").is_empty() || (env.get("HOME") ?? "").is_empty()) { return false }
-    let done: Option<bool> = (try tell_browser(url, own)).ok()
+    let done: Option<bool> = (try tell_browser(url, opener(env, own))).ok()
     done ?? false
 }
 
@@ -267,6 +274,7 @@ priv fn tell_browser(url: str, own: str) -> bool needs { std.sys.Process } fails
     let mac = std.os.target() is .MacOs
     let cmd = std.sys.command(if !own.is_empty() { own } else if mac { "/usr/bin/osascript" } else { "xdg-open" })
     if own.is_empty() { cmd.args = if mac { ["-"] } else { [url.clone()] } }
+    if own == "termux-open-url" { cmd.args = [url.clone()] }
     cmd.stdout = .Null
     cmd.stderr = .Null
     cmd.timeout_ns = 10_000_000_000
