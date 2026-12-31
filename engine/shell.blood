@@ -52,7 +52,7 @@ pub fn choose_shell(said: str, env: std.sys.EnvMap, any: bool) -> str needs { st
         if st.kind is .File { return path }
     }
     if std.os.target() is .MacOs { return "/bin/zsh" }
-    find_program("bash", "", env) ?? "/bin/sh"
+    find_program("bash", "", env) ?? find_program("sh", "", env) ?? "sh"
 }
 
 /// Runs a command in a shell, with a guard beside it that ends both once this program is gone without having done
@@ -61,9 +61,9 @@ pub fn choose_shell(said: str, env: std.sys.EnvMap, any: bool) -> str needs { st
 /// a pattern that fits no file, where others take it as it is written.
 const LAUNCH: str = r#"l=$1 p=$2; shift 2
 if [ -e "$l" ]; then
-  g='kill -0 '$$' 2>/dev/null || exit 0; /bin/sleep 2; kill -KILL 0'
-  if [ -x /usr/bin/lockf ]; then /usr/bin/lockf -k -n "$l" /bin/sh -c "$g" </dev/null >/dev/null 2>&1 &
-  elif [ -x /usr/bin/flock ]; then /usr/bin/flock "$l" /bin/sh -c "$g" </dev/null >/dev/null 2>&1 &
+  g='kill -0 '$$' 2>/dev/null || exit 0; sleep 2; kill -KILL 0'
+  if [ -x /usr/bin/lockf ]; then /usr/bin/lockf -k -n "$l" sh -c "$g" </dev/null >/dev/null 2>&1 &
+  elif command -v flock >/dev/null 2>&1; then flock "$l" sh -c "$g" </dev/null >/dev/null 2>&1 &
   fi
 fi
 case "${p##*/}" in zsh) exec "$p" +o nomatch -c "$1" ;; esac
@@ -71,7 +71,7 @@ exec "$p" -c "$1""#
 
 /// The program and arguments that run a command.
 pub fn shell_command(program: str, command: str, lock: str) -> std.sys.Command {
-    let cmd = std.sys.command("/bin/sh")
+    let cmd = std.sys.command("sh")
     cmd.args = ["-c", LAUNCH, "sh", lock.clone(), program.clone(), command.clone()]
     cmd
 }
@@ -239,7 +239,7 @@ priv fn processes_below(parent: u32) -> Vec<str> needs { std.sys.Process } {
     let all: Vec<str> = []
     let ask = "$parent"
     while true {
-        let cmd = std.sys.command("/usr/bin/pgrep")
+        let cmd = std.sys.command("pgrep")
         cmd.args = ["-P", ask]
         let out = std.sys.Process.run_status(cmd) ?? return all
         let found = [p.clone() for p in out.stdout.split("\n") if !p.is_empty() && !all.contains(p)]
@@ -261,7 +261,7 @@ priv fn end_command(move child: std.sys.IoChild, ended: bool) needs { std.sys.Pr
 
 /// Sends a signal to a group of processes, and to others. False when none of them is there any more. Signal 0 only asks.
 priv fn signal_all(group: u64, others: Vec<str>, number: u64) -> bool needs { std.sys.Process } {
-    let cmd = std.sys.command("/bin/kill")
+    let cmd = std.sys.command("kill")
     cmd.args = ["-$number", "--", "-$group"]
     cmd.args.append_cloned(others)
     let out = std.sys.Process.run_status(cmd) ?? return false
