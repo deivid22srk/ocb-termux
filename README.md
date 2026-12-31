@@ -15,6 +15,9 @@
 > [!WARNING]
 > **Not affiliated with OpenCode.** This is an unofficial, experimental rewrite. It isn't made or endorsed by the OpenCode team, so please don't take problems with it to them. **I'm not giving support.** Issues and pull requests are open, but may go unanswered.
 
+> [!NOTE]
+> **Fork com suporte a Termux (Android arm64).** O upstream ([DanielOu1208/ocb](https://github.com/DanielOu1208/ocb)) só publica binário para macOS. Este fork compila para `android-arm64` (bionic, API 28+) e adapta os caminhos/programas que no Termux não existem (`/bin/sh`, `/usr/bin/curl`, clipboard, abrir links) para os equivalentes do Termux. O resto é o ocb original, MIT.
+
 ocb is a coding agent for your terminal: [OpenCode](https://github.com/anomalyco/opencode)'s terminal app and server, rewritten as one small program in [Blood](https://github.com/anomalyco/blood). For real work, use [OpenCode](https://opencode.ai).
 
 <p align="center">
@@ -56,6 +59,24 @@ Type `/connect` to add a provider. Move `ocb` into a folder on your `PATH` to ru
 
 > [!CAUTION]
 > Like OpenCode, ocb runs commands and changes files **without asking first**. Nobody has reviewed it for security. [How safe it is, and how to make it ask](docs/SAFETY.md)
+
+## Termux (Android)
+
+Precisa de um Android **arm64** com o [Termux](https://termux.dev) (e, para clipboard/links, o app **Termux:API** da mesma loja). Cola isto no Termux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/deivid22srk/ocb-termux/main/install-termux.sh | sh
+```
+
+Isso instala as dependências (`curl git sqlite termux-api util-linux procps ripgrep`), baixa o binário `android-arm64` da release mais recente e põe o `ocb` no teu `$PREFIX/bin`. Depois é só:
+
+```sh
+ocb
+```
+
+Na primeira vez, digita `/connect` dentro dele para ligar um provedor. Atualizar é rodar o mesmo comando de novo.
+
+O binário é compilado no GitHub Actions ([workflow `termux`](.github/workflows/termux.yml)) com Blood 0.0.25 e o target `android-arm64` — roda direto no Termux, sem glibc, sem proot e sem emulação. Para compilar tu mesmo precisas de uma máquina Linux/macOS com Blood 0.0.25 e o Android NDK: `blood pkg fetch && blood build --target android-arm64 --lto full -o ocb`.
 
 ## Build from source
 
