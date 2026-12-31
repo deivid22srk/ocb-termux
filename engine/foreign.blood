@@ -23,7 +23,7 @@ priv fn sql_text(s: str) -> str { "'${s.replace("'", "''").replace("\0", "")}'" 
 fn Hub.ask_foreign(h: Hub, dir: str, sql: str) -> Result<Vec<str>, str> needs { std.sys.Fs, std.sys.Process } { ask_database(database_program(h.setup.env), "$dir/opencode.db", sql) }
 
 /// The program that reads databases.
-pub fn database_program(env: std.sys.EnvMap) -> str needs { std.sys.Fs } { find_program("sqlite3", "/", env) ?? "/usr/bin/sqlite3" }
+pub fn database_program(env: std.sys.EnvMap) -> str needs { std.sys.Fs } { find_program("sqlite3", "/", env) ?? "sqlite3" }
 
 /// The rows of a question to a database of another program, each a line of JSON, or why there are none.
 pub fn ask_database(program: str, db: str, sql: str) -> Result<Vec<str>, str> needs { std.sys.Fs, std.sys.Process } {
