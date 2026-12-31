@@ -188,7 +188,7 @@ fn Hub.host_command(h: Hub, lock: str) -> std.sys.Command needs { std.sys.Fs } f
     let words: Vec<str> = if is_bun { [program, "--no-install", "--smol", script] } else { [program, "--no-warnings", "--optimize-for-size", script] }
     let args: Vec<str> = ["-c", OWN_CHANNELS]
     args.append_move(words)
-    let cmd = under_guard(lock, "/bin/sh", args)
+    let cmd = under_guard(lock, "sh", args)
     cmd.cwd = plugin_data(place.data)
     cmd.env = .Some(h.env_for([]))
     cmd
