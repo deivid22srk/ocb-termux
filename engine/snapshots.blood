@@ -179,7 +179,7 @@ fn Trees.older_than(s: Trees, paths: Vec<str>, time: u64) -> Set<str> needs { Io
     let from: u64 = 0
     while from < paths.len() {
         let to = std.num.min(from + 500, paths.len())
-        let cmd = std.sys.command("/usr/bin/stat")
+        let cmd = std.sys.command("stat")
         cmd.args = head.clone()
         for i in from..to { cmd.args.push("${s.top}/${paths[i]}") }
         let done: Result<std.sys.BytesOutput, std.sys.IoError> = try std.sys.run_bytes(cmd, 10_000_000)
