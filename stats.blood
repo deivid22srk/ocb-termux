@@ -332,7 +332,9 @@ pub fn zone_name() -> str needs { std.sys.Env, std.sys.Fs } {
         let i = to.find("zoneinfo/") ?? to.len()
         if i < to.len() { to[i + 9..].clone() } else { "" }
     }
-    if name.is_empty() || name.starts_with("/") || !(std.sys.Fs.exists("/usr/share/zoneinfo/$name") ?? false) { "UTC" } else { name }
+    let prefix = std.sys.Env.var("PREFIX") ?? ""
+    let known = (std.sys.Fs.exists("/usr/share/zoneinfo/$name") ?? false) || (std.sys.Fs.exists("/system/usr/share/zoneinfo/$name") ?? false) || (!prefix.is_empty() && (std.sys.Fs.exists("$prefix/share/zoneinfo/$name") ?? false))
+    if name.is_empty() || name.starts_with("/") || !known { "UTC" } else { name }
 }
 
 /// Asks for this year, once the page is open.
