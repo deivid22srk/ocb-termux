@@ -1,0 +1,70 @@
+# Compila o ocb para Android arm64 (Termux) e publica o binário numa release.
+# O Blood tem target android-arm64 (aarch64-unknown-linux-android28, bionic):
+# o executável roda direto no Termux, sem glibc e sem emulação.
+name: termux
+
+on:
+  push:
+    branches: [main, termux]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: termux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: anomalyco/blood/.github/actions/setup-blood@427981f4d5a53da52eaa1f70b75170bd23c2de46 # v0.0.25
+        with:
+          version: 0.0.25
+
+      - name: Fetch Blood's packages
+        run: blood pkg fetch
+
+      - name: Check
+        run: blood check
+
+      - name: Build for Android arm64 (Termux)
+        run: |
+          export ANDROID_NDK_HOME="${ANDROID_NDK_HOME:-$ANDROID_NDK_ROOT}"
+          echo "NDK: $ANDROID_NDK_HOME"
+          blood build --target android-arm64 --lto full -o ocb
+          file ocb
+          ls -lh ocb
+
+      - name: Package
+        run: |
+          tar -czf ocb-termux-android-arm64.tar.gz ocb
+          sha256sum ocb-termux-android-arm64.tar.gz > ocb-termux-android-arm64.tar.gz.sha256
+          cat ocb-termux-android-arm64.tar.gz.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ocb-termux-android-arm64
+          path: |
+            ocb-termux-android-arm64.tar.gz
+            ocb-termux-android-arm64.tar.gz.sha256
+
+      - name: Publish release (latest)
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete termux-latest --yes --cleanup-tag || true
+          gh release create termux-latest \
+            ocb-termux-android-arm64.tar.gz \
+            ocb-termux-android-arm64.tar.gz.sha256 \
+            --title "ocb para Termux (android-arm64)" \
+            --notes "Binário android-arm64 (API 28+, bionic) do ocb com suporte a Termux. Instala com o comando do README."
+          # O install-termux.sh baixa de releases/latest: marca esta como a mais recente.
+          gh release edit termux-latest --latest
