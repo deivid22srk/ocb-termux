@@ -400,7 +400,7 @@ fn Trees.make_files(s: Trees, ops: Vec<Wish>, looks: Vec<Option<std.sys.Stat>>) 
         let from: u64 = 0
         while from < files.len() {
             let to = std.num.min(from + 500, files.len())
-            let cmd = std.sys.command("/bin/chmod")
+            let cmd = std.sys.command("chmod")
             cmd.args.push("${mode >> 6 & 7}${mode >> 3 & 7}${mode & 7}")
             cmd.args.append_cloned(files.slice(from, to))
             let ran: Result<std.sys.BytesOutput, std.sys.IoError> = try std.sys.run_bytes(cmd, 10_000)
