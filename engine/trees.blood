@@ -200,10 +200,10 @@ fn Trees.seed(s: Trees) needs { Io } {
     GIT_INDEX_FILE="$$1/index" git --git-dir="$$1" --work-tree="$$2" update-index -q --refresh
     true
     """
-    let cmd = std.sys.command("/usr/bin/env")
+    let cmd = std.sys.command("env")
     for name in GIT_STRAYS { cmd.args.push("-u"); cmd.args.push(name.clone()) }
     cmd.args.append_cloned(s.env)
-    for w in ["GIT_OPTIONAL_LOCKS=0", "LC_ALL=C", "/bin/sh", "-c", script, "sh", s.dir.clone(), s.top.clone()] { cmd.args.push(w.clone()) }
+    for w in ["GIT_OPTIONAL_LOCKS=0", "LC_ALL=C", "sh", "-c", script, "sh", s.dir.clone(), s.top.clone()] { cmd.args.push(w.clone()) }
     cmd.cwd = s.top.clone()
     cmd.timeout_ns = GIT_NS
     // Without what this gives everything is read once.
@@ -231,10 +231,10 @@ fn Trees.is_plain(s: Trees) -> bool needs { Io } {
 /// take for unchanged or to leave out, no submodule, and no merge.
 fn Trees.has_only_files(s: Trees) -> bool needs { Io } {
     let script = "git --git-dir=\"$$1\" --work-tree=\"$$2\" ls-files -v -s -z | tr '\\0\\n' '\\n\\0' | grep -av -e '^H 1[02]0[0-7]* [0-9a-f]* 0	' | head -c 1"
-    let cmd = std.sys.command("/usr/bin/env")
+    let cmd = std.sys.command("env")
     for name in GIT_STRAYS { cmd.args.push("-u"); cmd.args.push(name.clone()) }
     cmd.args.append_cloned(s.env)
-    for w in ["LC_ALL=C", "/bin/sh", "-c", script, "sh", s.dir.clone(), s.top.clone()] { cmd.args.push(w.clone()) }
+    for w in ["LC_ALL=C", "sh", "-c", script, "sh", s.dir.clone(), s.top.clone()] { cmd.args.push(w.clone()) }
     cmd.cwd = s.top.clone()
     cmd.timeout_ns = GIT_NS
     let done = std.sys.run_bytes(cmd, 1_000) ?? return false
