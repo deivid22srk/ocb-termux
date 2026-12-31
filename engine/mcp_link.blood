@@ -171,8 +171,8 @@ pub fn Hub.say(h: Hub, name: str, json: str) needs { Io, Parts } {
 /// that this program holds, which costs nothing, and is in the same process group.
 priv const UNDER_GUARD: str = r#"l=$1; shift
 if [ -e "$l" ]; then
-  if [ -x /usr/bin/lockf ]; then /usr/bin/lockf -k -n "$l" /bin/sh -c '/bin/sleep 2; kill -KILL 0' </dev/null >/dev/null 2>&1 &
-  elif [ -x /usr/bin/flock ]; then /usr/bin/flock "$l" /bin/sh -c '/bin/sleep 2; kill -KILL 0' </dev/null >/dev/null 2>&1 &
+  if [ -x /usr/bin/lockf ]; then /usr/bin/lockf -k -n "$l" sh -c 'sleep 2; kill -KILL 0' </dev/null >/dev/null 2>&1 &
+  elif command -v flock >/dev/null 2>&1; then flock "$l" sh -c 'sleep 2; kill -KILL 0' </dev/null >/dev/null 2>&1 &
   fi
 fi
 exec "$@""#
@@ -184,7 +184,7 @@ priv fn under_guard(lock: str, program: str, args: Vec<str>) -> std.sys.Command 
         plain.args = args.clone()
         return plain
     }
-    let cmd = std.sys.command("/bin/sh")
+    let cmd = std.sys.command("sh")
     cmd.args = ["-c", UNDER_GUARD, "sh", lock.clone(), program.clone()]
     cmd.args.append_cloned(args)
     cmd
