@@ -4,7 +4,7 @@ Package {
     entry: "ocb.main"
     ffi: Ffi {
         symbols: ["setenv", "unsetenv", "execv", "_NSGetExecutablePath", "_NSGetArgv", "kill"]
-        linux: Link { c_sources: ["termux_shim.c"], c_flags: ["-std=c11", "-Wall", "-Wextra"] }
+        common: Link { c_sources: ["termux_shim.c"], c_flags: ["-std=c11", "-Wall", "-Wextra"] }
     }
     deps: [
         Dep { name: "tui", source: .Blood, caps: [.Env], allow_ffi: true },
