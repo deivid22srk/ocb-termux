@@ -180,6 +180,7 @@ function run(args) {
 
 /// The same for Linux, with whichever tool is there.
 const LINUX_CLIPBOARD: str = """
+if command -v termux-clipboard-get > /dev/null; then termux-clipboard-get; exit 0; fi
 command -v wl-paste > /dev/null || command -v xclip > /dev/null || exit 9
 wl-paste -t image/png > "$$1" 2>/dev/null || xclip -selection clipboard -t image/png -o > "$$1" 2>/dev/null
 [ -s "$$1" ] && exit 0
@@ -197,7 +198,7 @@ const TEST_CLIPBOARD: str = "OCB_TEST_CLIPBOARD"
 pub fn clipboard_program(env: std.sys.EnvMap) -> str {
     let own = env.get(TEST_CLIPBOARD) ?? ""
     if !own.is_empty() || !(env.get(engine.STAND_IN_URL) ?? "").is_empty() { return own }
-    if std.os.target() is .MacOs { "/usr/bin/osascript" } else { "/bin/sh" }
+    if std.os.target() is .MacOs { "/usr/bin/osascript" } else { "sh" }
 }
 
 /// Reads the clipboard with `program`. `dir` is a private folder for the picture on its way.
@@ -209,14 +210,14 @@ pub fn read_clipboard(program: str, dir: str) -> Clip needs { std.sys.Fs, std.sy
     let cmd = std.sys.command(program)
     cmd.args = match program {
         "/usr/bin/osascript" => ["-l", "JavaScript", "-e", MAC_CLIPBOARD, file.clone()],
-        "/bin/sh" => ["-c", LINUX_CLIPBOARD, "sh", file.clone()],
+        "sh" => ["-c", LINUX_CLIPBOARD, "sh", file.clone()],
         _ => [file.clone()],
     }
     cmd.stderr = .Null
     cmd.timeout_ns = 20_000_000_000
     let done: Option<std.sys.Output> = (try std.sys.Process.run_status(cmd)).ok()
     let .Some(o) = done else { return .Nothing }
-    if program == "/bin/sh" && o.status == (std.sys.Exit.Code { code: 9 }) { return .NoTool }
+    if program == "sh" && o.status == (std.sys.Exit.Code { code: 9 }) { return .NoTool }
     if o.status != (std.sys.Exit.Code { code: 0 }) { return .Nothing }
     let picture: Option<std.bytes.Bytes> = (try std.sys.Fs.read_regular_bounded(file, engine.ATTACHED_MAX)).ok()
     if picture is .Some(bytes) && !bytes.is_empty() { return .Picture { bytes: bytes.clone() } }
