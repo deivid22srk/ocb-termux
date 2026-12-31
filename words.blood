@@ -258,7 +258,7 @@ fn App.words_tend(mut a: App) needs { std.sys.Env, std.sys.Process } {
 
 /// What helps whoever looks into a problem.
 fn App.facts(a: App) -> Vec<(str, str)> needs { std.sys.Env, std.sys.Process } {
-    let cmd = std.sys.command("/bin/sh")
+    let cmd = std.sys.command("sh")
     cmd.args = ["-c", "uname -rm; date -u +%Y-%m-%dT%H:%M:%SZ"]
     let ran: Option<std.sys.Output> = (try std.sys.Process.run_status(cmd)).ok()
     let lines = if ran is .Some(o) { o.stdout.trim().split("\n") } else { [] }
