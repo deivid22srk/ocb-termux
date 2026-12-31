@@ -265,7 +265,7 @@ pub fn http_follow(move ask: HttpAsk, stopped: () -> bool, rest: () -> u64, on: 
     let refusal = http_refusal(ask)
     if !refusal.is_empty() { return http_broken(refusal, false) }
     // -q comes first, or curl would read the person's own .curlrc.
-    let cmd = under_guard(ask.lock, "/usr/bin/curl", ["-q", "--config", "-"])
+    let cmd = under_guard(ask.lock, "curl", ["-q", "--config", "-"])
     let options = std.sys.SpawnOptions.piped()
     options.stderr = .Null
     // Ctrl-C reaches the whole foreground group. curl would die of it before the engine knows why.
