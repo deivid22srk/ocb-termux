@@ -185,7 +185,7 @@ test "the clipboard is read by a program, which a test stands in for" {
 test "a test of the whole program never reads the person's clipboard" {
     assert clipboard_program(std.sys.EnvMap.from([("OCB_TEST_PROVIDER_URL", "http://127.0.0.1:1")])?) == ""
     assert clipboard_program(std.sys.EnvMap.from([("OCB_TEST_PROVIDER_URL", "http://127.0.0.1:1"), ("OCB_TEST_CLIPBOARD", "/t/clip")])?) == "/t/clip"
-    assert clipboard_program(std.sys.EnvMap.empty()) == (if std.os.target() is .MacOs { "/usr/bin/osascript" } else { "/bin/sh" })
+    assert clipboard_program(std.sys.EnvMap.empty()) == (if std.os.target() is .MacOs { "/usr/bin/osascript" } else { "sh" })
 }
 
 test "an OpenCode server is sent the picture itself" {
