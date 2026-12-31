@@ -320,7 +320,9 @@ priv fn env_pairs(env: std.sys.EnvMap) -> Vec<(str, str)> {
 pub fn find_program(name: str, dir: str, env: std.sys.EnvMap) -> Option<str> needs { std.sys.Fs } {
     if name.is_empty() { return .None }
     if name.contains("/") { return .Some(if name.starts_with("/") { name.clone() } else { std.path.normalize("$dir/$name") }) }
-    for folder in (env.get("PATH") ?? "/usr/bin:/bin").split(":") {
+    let prefix = env.get("PREFIX") ?? ""
+    let fallback = if prefix.starts_with("/") { "$prefix/bin:/usr/bin:/bin" } else { "/usr/bin:/bin" }
+    for folder in (env.get("PATH") ?? fallback).split(":") {
         // A folder that is not a whole path would be looked for in the project.
         if !folder.starts_with("/") { continue }
         // Many are links, such as those of Homebrew and npm.
